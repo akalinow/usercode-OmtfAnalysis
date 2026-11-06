@@ -17,7 +17,7 @@
 <use   name="HLTrigger/HLTcore"/>
 <use   name="DQMServices/Core"/>
 <use   name="Geometry/RPCGeometry"/>
-<use   name="Geometry/CommonDetUnit"/>
+<use   name="Geometry/CommonTopologies"/>
 <use   name="Geometry/Records"/>
 <use   name="EventFilter/RPCRawToDigi"/>
 <use   name="EventFilter/L1TRawToDigi"/>

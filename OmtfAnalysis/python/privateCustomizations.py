@@ -15,6 +15,49 @@ def customize_L1TkMuonsGmt(process):
     return process
 ##########################################
 ##########################################
+def customize_L1MuonOnly(process):
+    '''Run only the muon part of the Phase-2 L1 emulation: muon TPs, muon TFs,
+       Phase-2 OMTF/EMTF and GMT up to tkMuons (L1 tracks come from the L1TrackTrigger step).
+       Calo, PF, jets, taus, sums and uGT are dropped to reduce memory footprint.'''
+
+    #simGmtStage2Digis (Phase-1 uGMT) is kept. Without the calo emulation simGmtCaloSumDigis
+    #produces empty tower sums, so only the uGMT calo isolation is affected.
+    muonTask = process.SimL1TMuonTask.copy()
+    muonTask.add(process.CalibratedDigis,
+                 process.dtTriggerPhase2PrimitiveDigis,
+                 process.dtTriggerPhase2Shower,
+                 process.dtTriggerPhase2PrimitivePairDigis,
+                 process.simOmtfPhase2Digis,
+                 process.simCscTriggerPrimitiveDigisForEMTF,
+                 process.rpcRecHitsForEMTF,
+                 process.simEmtfDigisPhase2,
+                 process.l1tStubsGmt,
+                 process.l1tKMTFMuonsGmt,
+                 process.l1tFwdMuonsGmt,
+                 process.l1tSAMuonsGmt,
+                 process.l1tTkMuonsGmt)
+
+    process.globalReplace("SimL1EmulatorTask", muonTask)
+    return process
+##########################################
+##########################################
+def customize_noCaloDigi(process):
+    '''Drop ECAL, HCAL and HGCal digitization (and calo TPs) to reduce memory footprint.
+       Calo SimHits are still produced by Geant4.'''
+
+    for name in ['ecal', 'ecalTime', 'hcal', 'calotruth',
+                 'hgceeDigitizer', 'hgchebackDigitizer', 'hgchefrontDigitizer', 'hfnoseDigitizer']:
+        if hasattr(process.mix.digitizers, name):
+            delattr(process.mix.digitizers, name)
+
+    for name in ['simEcalDigis', 'simEcalPreshowerDigis', 'simEcalTriggerPrimitiveDigis', 'simEcalEBTriggerPrimitiveDigis',
+                 'simHcalDigis', 'simHcalTTPDigis', 'simHcalTriggerPrimitiveDigis',
+                 'simEcalUnsuppressedDigis', 'simHcalUnsuppressedDigis', 'simHGCalUnsuppressedDigis']:
+        if hasattr(process, name):
+            delattr(process, name)
+    return process
+##########################################
+##########################################
 def customize_outputCommands(process):
 
     process.FEVTSIMoutput.outputCommands.extend(cms.untracked.vstring('drop *',
@@ -32,6 +75,9 @@ def customize_outputCommands(process):
                                                                       'keep *_simOmtfDigis_*_*',
                                                                       'keep *_simEmtfDigis_*_*',   
                                                                       'keep *_simGmtStage2Digis_*_*',
+                                                                      'keep *_simOmtfPhase2Digis_*_*',
+                                                                      'keep *_simEmtfPhase2Digis_*_*',
+                                                                      'keep *_simMuonGEMPadDigiClusters_*_*',
                                                                       'keep *_simCscTriggerPrimitiveDigis_*_*',
                                                                       'keep *_simDtTriggerPrimitiveDigis_*_*',  
                                                                       'keep *_dtTriggerPhase2PrimitiveDigis_*_*',                                                                       

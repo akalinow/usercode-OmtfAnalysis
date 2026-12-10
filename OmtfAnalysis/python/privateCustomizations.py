@@ -62,6 +62,7 @@ def customize_outputCommands(process):
 
     process.FEVTSIMoutput.outputCommands.extend(cms.untracked.vstring('drop *',
                                                                       'keep *_genParticles_*_*',
+                                                                      'keep PileupSummaryInfos_*_*_*',
                                                                       'keep *SimVertex*_*_*_*',
                                                                       'keep *Track*_*_*_*',                                                                                                                                        
                                                                       'keep *_prunedTrackingParticles_*_*',
